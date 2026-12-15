@@ -34,8 +34,8 @@ export class Register {
       return;
     }
 
-    if (this.password.length < 6) {
-      this.errorMessage = 'A jelszónak legalább 6 karakter hosszúnak kell lennie!';
+    if (this.password.length < 8) {
+      this.errorMessage = 'A jelszónak legalább 8 karakter hosszúnak kell lennie!';
       return;
     }
 
