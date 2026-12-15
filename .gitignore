@@ -1,0 +1,11 @@
+# Dependencies
+**/node_modules/
+
+# Angular build and cache
+**/dist/
+**/.angular/
+
+# Environment files
+**/.env
+**/.env.*
+!**/.env.example
