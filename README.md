@@ -1,59 +1,71 @@
-# MoneymanagerFrontend
+MoneyManager – Backend (Node.js + Express + MySQL/MariaDB)
+Személyes pénzügyi nyilvántartó REST API. A frontend (Angular) ezzel kommunikál, az adatbázishoz közvetlenül nem fér hozzá.
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
+Telepítés és indítás
+Adatbázis létrehozása (XAMPP / MariaDB / MySQL):
+CREATE DATABASE money_manager CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci;
+Táblák és (opcionálisan) tesztadatok betöltése, az utf8mb4 karakterkészlettel:
+mysql -u root --default-character-set=utf8mb4 money_manager < database/schema.sql
+mysql -u root --default-character-set=utf8mb4 money_manager < database/test_data.sql
+phpMyAdminban: Importálás → a fájl kiválasztása (karakterkészlet: utf-8).
+Környezeti változók: másold le a .env.example fájlt .env néven, és töltsd ki.
+Függőségek és indítás:
+npm install
+npm run dev     # fejlesztés (nodemon)
+npm start       # normál indítás
+Az API alapértelmezetten a http://localhost:3000 címen fut.
 
-## Development server
+Tesztfelhasználók (a test_data.sql után): demo@moneymanager.local és demo2@moneymanager.local, jelszó: test123. Új regisztrációhoz legalább 8 karakteres jelszó kell.
 
-To start a local development server, run:
+Hitelesítés
+A bejelentkezés JWT-tokent ad vissza, amit minden védett kérésben ide kell küldeni: Authorization: Bearer <token>. A token 1 napig érvényes.
 
-```bash
-ng serve
-```
+Végpontok
+Csoport	Végpont	Leírás
+Auth	POST /api/auth/register	Regisztráció (name, email, password, confirmPassword)
+POST /api/auth/login	Bejelentkezés → token, user
+GET /api/auth/profile	Profil (név, e-mail, regisztráció dátuma)
+PUT /api/auth/profile	Név és e-mail módosítása → új token + user
+Pénztárcák	GET/POST /api/wallets	Lista (balance mezővel) / létrehozás
+GET/PUT/DELETE /api/wallets/:id	Részletek / módosítás / törlés
+GET /api/wallets/:id/balance	Aktuális egyenleg
+Kategóriák	GET/POST /api/categories	Lista / létrehozás (name, category_type, icon, color)
+PUT/DELETE /api/categories/:id	Módosítás / törlés (alapértelmezett nem módosítható)
+Tranzakciók	GET /api/transactions	Lista, lásd lent
+GET/PUT/DELETE /api/transactions/:id, POST /api/transactions	
+Rendszeres	GET/POST /api/recurring	Lista (pénztárca- és kategórianévvel) / létrehozás
+GET/PUT/DELETE /api/recurring/:id	
+PATCH /api/recurring/:id/status	Aktiválás / szüneteltetés ({"active": true})
+POST /api/recurring/generate	Az esedékes tranzakciók legenerálása
+Átvezetések	GET/POST /api/transfers, DELETE /api/transfers/:id	
+Statisztikák	GET /api/statistics/dashboard	Kezdőoldal egy hívásban
+GET /api/statistics/summary	Összes bevétel/kiadás, legnagyobb kiadás, napi és havi átlag
+GET /api/statistics/monthly	Havi bontás (year=2026 esetén mind a 12 hónap)
+GET /api/statistics/categories	Kategóriánként (type=expense|income)
+GET /api/statistics/balance-history	Egyenlegváltozás (history és napi daily)
+GET /api/statistics/wallets, /top-expenses	Pénztárcánkénti adatok, legnagyobb kiadások
+Naptár	GET /api/calendar?start=&end=	Tranzakciók, átvezetések és tervezett események
+Tranzakciólista paraméterei
+GET /api/transactions?...
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Paraméter	Jelentés
+search	Keresés a megjegyzésben, a kategória- és a pénztárcanévben
+type	income vagy expense
+wallet_id, category_id	Szűrés pénztárcára / kategóriára
+start_date, end_date	Dátumintervallum (YYYY-MM-DD)
+sort	transaction_date, amount, created_at, type, category_name, wallet_name, note
+order	ASC vagy DESC
+page, limit	Lapozás (limit legfeljebb 100)
+A válasz tartalmazza a pagination objektumot és a szűrt találatok totals (income, expense) összegét is. A tranzakciók wallet_name, category_name, category_color, category_icon mezőket is kapnak.
 
-## Code scaffolding
+Statisztikák szűrői
+A summary, monthly, categories, top-expenses, wallets végpontok ezeket fogadják: start_date, end_date, wallet_id, category_id.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Naptár eseménytípusok
+Az event_type értéke: transaction (megtörtént), transfer (átvezetés) vagy planned (az aktív rendszeres tranzakciókból számolt tervezett esemény). Színezéshez: type (income/expense) és event_type/status.
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Tudnivalók
+A DATE mezők YYYY-MM-DD szövegként érkeznek, ezért nem tolódnak el időzóna miatt.
+A különböző pénznemű pénztárcák egyenlegei a dashboardon nincsenek átváltva; a summary.balances_by_currency pénznemenként is megadja az összeget.
+Élesben állítsd be a NODE_ENV=production értéket, így a hibaválaszok nem adnak ki belső részleteket.
+Kipróbálható a test-api.http fájllal (VS Code REST Client).
