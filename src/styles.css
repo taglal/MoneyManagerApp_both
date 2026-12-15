@@ -1,0 +1,45 @@
+
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --mm-primary: #4f46e5;
+  --mm-primary-dark: #4338ca;
+  --mm-bg: #f5f6fa;
+  --mm-surface: #ffffff;
+  --mm-text: #1e293b;
+  --mm-muted: #64748b;
+  --mm-border: #e2e8f0;
+  --mm-income: #16a34a;
+  --mm-expense: #dc2626;
+  --mm-radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Inter', sans-serif;
+  background: var(--mm-bg);
+  color: var(--mm-text);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  text-decoration: none;
+}
+
+.card {
+  border: 1px solid var(--mm-border);
+  border-radius: var(--mm-radius);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
