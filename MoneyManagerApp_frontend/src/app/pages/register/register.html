@@ -1,0 +1,88 @@
+<div class="register-page">
+  <div class="register-card">
+    <div class="register-header">
+      <div class="logo">
+        <i class="bi bi-wallet2"></i>
+      </div>
+
+      <h1>Fiók létrehozása</h1>
+      <p>Regisztrálj a MoneyManager használatához!</p>
+    </div>
+
+    <form (ngSubmit)="onRegister()">
+      <div class="mb-3">
+        <label for="name" class="form-label">Teljes név</label>
+        <input
+          id="name"
+          type="text"
+          class="form-control"
+          name="name"
+          [(ngModel)]="name"
+          placeholder="Teljes neved"
+          required
+        />
+      </div>
+
+      <div class="mb-3">
+        <label for="email" class="form-label">E-mail-cím</label>
+        <input
+          id="email"
+          type="email"
+          class="form-control"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="pelda@email.com"
+          required
+        />
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label">Jelszó</label>
+        <input
+          id="password"
+          type="password"
+          class="form-control"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Legalább 6 karakter"
+          required
+        />
+      </div>
+
+      <div class="mb-3">
+        <label for="confirmPassword" class="form-label">Jelszó megerősítése</label>
+        <input
+          id="confirmPassword"
+          type="password"
+          class="form-control"
+          name="confirmPassword"
+          [(ngModel)]="confirmPassword"
+          placeholder="Jelszó újra"
+          required
+        />
+      </div>
+
+      <div *ngIf="errorMessage" class="alert alert-danger">
+        {{ errorMessage }}
+      </div>
+
+      <div *ngIf="successMessage" class="alert alert-success">
+        {{ successMessage }}
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-primary w-100"
+        [disabled]="loading"
+      >
+        <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+        {{ loading ? 'Regisztráció...' : 'Regisztráció' }}
+      </button>
+    </form>
+
+    <div class="register-footer">
+      Már van fiókod?
+      <a routerLink="/login">Bejelentkezés</a>
+    </div>
+  </div>
+</div>
