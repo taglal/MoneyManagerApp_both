@@ -1,0 +1,298 @@
+
+<div class="categories-page">
+
+  <!-- FEJLÉC -->
+  <div class="page-header">
+    <div>
+      <h1>Kategóriák</h1>
+      <p>Rendszerezd a bevételeidet és kiadásaidat kategóriák segítségével.</p>
+    </div>
+
+    <button class="btn-primary-custom" (click)="openCreateForm()">
+      <i class="bi bi-plus-lg"></i>
+      Új kategória
+    </button>
+  </div>
+
+  <!-- ÜZENETEK -->
+  <div class="alert alert-danger" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="alert alert-success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <!-- ÖSSZESÍTŐK -->
+  <div class="summary-grid">
+
+    <div class="summary-card total-card">
+      <div class="summary-icon">
+        <i class="bi bi-grid"></i>
+      </div>
+      <div>
+        <span>Összes kategória</span>
+        <h2>{{ categories.length }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card income-card">
+      <div class="summary-icon">
+        <i class="bi bi-arrow-down-left"></i>
+      </div>
+      <div>
+        <span>Bevételi kategóriák</span>
+        <h2>{{ incomeCategories }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card expense-card">
+      <div class="summary-icon">
+        <i class="bi bi-arrow-up-right"></i>
+      </div>
+      <div>
+        <span>Kiadási kategóriák</span>
+        <h2>{{ expenseCategories }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SZŰRÉS -->
+  <div class="filter-card">
+    <div class="filter-heading">
+      <div>
+        <h3>Kategóriák listája</h3>
+        <p>Válaszd ki, melyik kategóriákat szeretnéd látni.</p>
+      </div>
+
+      <select class="form-select category-filter"
+        [(ngModel)]="filterType">
+        <option value="all">Összes kategória</option>
+        <option value="income">Bevételi kategóriák</option>
+        <option value="expense">Kiadási kategóriák</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- BETÖLTÉS -->
+  <div class="loading-state" *ngIf="loading">
+    <div class="spinner-border"></div>
+    <p>Kategóriák betöltése...</p>
+  </div>
+
+  <!-- KATEGÓRIAKÁRTYÁK -->
+  <div class="categories-grid"
+    *ngIf="!loading && filteredCategories.length > 0">
+
+    <div class="category-card"
+      *ngFor="let category of filteredCategories">
+
+      <div class="category-card-top">
+
+        <div class="category-icon"
+          [style.background]="category.color || '#64748b'">
+          <i class="bi"
+            [ngClass]="'bi-' + (category.icon || 'tag')">
+          </i>
+        </div>
+
+        <span class="category-type-badge"
+          [ngClass]="category.category_type">
+          {{ category.category_type === 'income' ? 'Bevétel' : 'Kiadás' }}
+        </span>
+
+      </div>
+
+      <div class="category-info">
+        <h3>{{ category.name }}</h3>
+
+        <span class="category-status" *ngIf="isDefault(category)">
+          <i class="bi bi-shield-check"></i>
+          Alapértelmezett kategória
+        </span>
+
+        <span class="category-status custom-status" *ngIf="!isDefault(category)">
+          <i class="bi bi-person"></i>
+          Saját kategória
+        </span>
+      </div>
+
+      <div class="category-actions">
+        <button
+          class="btn-icon edit"
+          title="Szerkesztés"
+          [disabled]="isDefault(category)"
+          (click)="openEditForm(category)">
+          <i class="bi bi-pencil"></i>
+        </button>
+
+        <button
+          class="btn-icon delete"
+          title="Törlés"
+          [disabled]="isDefault(category)"
+          (click)="deleteCategory(category)">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ÜRES ÁLLAPOT -->
+  <div class="empty-state"
+    *ngIf="!loading && filteredCategories.length === 0">
+
+    <i class="bi bi-tags"></i>
+    <h3>Nincsenek kategóriák</h3>
+    <p>Ehhez a szűréshez nem található kategória.</p>
+
+    <button class="btn-primary-custom" (click)="openCreateForm()">
+      <i class="bi bi-plus-lg"></i>
+      Új kategória
+    </button>
+
+  </div>
+
+</div>
+
+<!-- KATEGÓRIA MODAL -->
+<div class="modal-backdrop-custom"
+  *ngIf="showForm"
+  (click)="closeForm()">
+
+  <div class="category-modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header-custom">
+      <div>
+        <h3>{{ editingId ? 'Kategória szerkesztése' : 'Új kategória' }}</h3>
+        <p>Állítsd be a kategória adatait.</p>
+      </div>
+
+      <button class="btn-close-custom" (click)="closeForm()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <form (ngSubmit)="saveCategory()">
+
+      <!-- NÉV -->
+      <div class="form-group-custom">
+        <label for="categoryName">Kategória neve *</label>
+
+        <input
+          id="categoryName"
+          type="text"
+          class="form-control"
+          name="name"
+          [(ngModel)]="form.name"
+          placeholder="Pl. Utazás, Sport, Ajándék..."
+          maxlength="100"
+          required>
+      </div>
+
+      <!-- TÍPUS -->
+      <div class="form-group-custom">
+        <label>Kategória típusa *</label>
+
+        <div class="type-selector">
+
+          <button
+            type="button"
+            class="type-option income-option"
+            [class.selected]="form.category_type === 'income'"
+            (click)="form.category_type = 'income'; onTypeChange()">
+            <i class="bi bi-arrow-down-left"></i>
+            Bevétel
+          </button>
+
+          <button
+            type="button"
+            class="type-option expense-option"
+            [class.selected]="form.category_type === 'expense'"
+            (click)="form.category_type = 'expense'; onTypeChange()">
+            <i class="bi bi-arrow-up-right"></i>
+            Kiadás
+          </button>
+
+        </div>
+      </div>
+
+      <!-- IKON -->
+      <div class="form-group-custom">
+        <label for="categoryIcon">Bootstrap ikon neve</label>
+
+        <div class="input-with-icon">
+          <i class="bi bi-tag"></i>
+          <input
+            id="categoryIcon"
+            type="text"
+            class="form-control"
+            name="icon"
+            [(ngModel)]="form.icon"
+            placeholder="Pl. cart, house, heart, car">
+        </div>
+
+        <small class="form-hint">
+          Csak az ikon nevét írd be, például: cart.
+        </small>
+
+        <div class="icon-preview">
+          <span [style.background]="form.color">
+            <i class="bi" [ngClass]="'bi-' + (form.icon || 'tag')"></i>
+          </span>
+          <small>Előnézet</small>
+        </div>
+      </div>
+
+      <!-- SZÍN -->
+      <div class="form-group-custom">
+        <label for="categoryColor">Kategória színe</label>
+
+        <div class="color-picker-row">
+          <input
+            id="categoryColor"
+            type="color"
+            name="color"
+            [(ngModel)]="form.color">
+
+          <span>{{ form.color }}</span>
+        </div>
+      </div>
+
+      <!-- HIBA -->
+      <div class="alert alert-danger" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <!-- GOMBOK -->
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="btn-cancel"
+          [disabled]="saving"
+          (click)="closeForm()">
+          Mégse
+        </button>
+
+        <button
+          type="submit"
+          class="btn-primary-custom"
+          [disabled]="saving">
+
+          <span *ngIf="saving"
+            class="spinner-border spinner-border-sm">
+          </span>
+
+          {{ saving ? 'Mentés...' : (editingId ? 'Módosítás mentése' : 'Létrehozás') }}
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+</div>

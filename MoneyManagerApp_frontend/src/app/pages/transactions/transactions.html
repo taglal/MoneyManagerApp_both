@@ -1,1 +1,419 @@
-<p>transactions works!</p>
+
+<div class="transactions-page">
+
+  <!-- FEJLÉC -->
+  <div class="page-header">
+    <div>
+      <h1>Tranzakciók</h1>
+      <p>Kezeld és kövesd nyomon a bevételeidet és kiadásaidat.</p>
+    </div>
+
+    <button class="btn-primary-custom" (click)="openCreateForm()">
+      <i class="bi bi-plus-lg"></i>
+      Új tranzakció
+    </button>
+  </div>
+
+  <!-- ÜZENETEK -->
+  <div class="alert alert-danger" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="alert alert-success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <!-- ÖSSZESÍTŐ KÁRTYÁK -->
+  <div class="summary-grid">
+
+    <div class="summary-card income-card">
+      <div class="summary-icon">
+        <i class="bi bi-arrow-down-left"></i>
+      </div>
+      <div>
+        <span>Összes bevétel</span>
+        <h2>{{ formatAmount(totalIncome) }} Ft</h2>
+      </div>
+    </div>
+
+    <div class="summary-card expense-card">
+      <div class="summary-icon">
+        <i class="bi bi-arrow-up-right"></i>
+      </div>
+      <div>
+        <span>Összes kiadás</span>
+        <h2>{{ formatAmount(totalExpense) }} Ft</h2>
+      </div>
+    </div>
+
+    <div class="summary-card count-card">
+      <div class="summary-icon">
+        <i class="bi bi-receipt"></i>
+      </div>
+      <div>
+        <span>Tranzakciók száma</span>
+        <h2>{{ total }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SZŰRŐK -->
+  <div class="filter-card">
+    <div class="section-heading">
+      <h3><i class="bi bi-funnel"></i> Szűrés és keresés</h3>
+      <button class="btn-text" (click)="clearFilters()">
+        Szűrők törlése
+      </button>
+    </div>
+
+    <div class="filters-grid">
+
+      <div class="filter-group">
+        <label>Keresés</label>
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Megjegyzés, kategória..."
+          [(ngModel)]="search"
+          (keyup.enter)="applyFilters()">
+      </div>
+
+      <div class="filter-group">
+        <label>Pénztárca</label>
+        <select class="form-select" [(ngModel)]="filterWallet">
+          <option value="">Összes pénztárca</option>
+          <option *ngFor="let wallet of wallets" [value]="wallet.id">
+            {{ wallet.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Kategória</label>
+        <select class="form-select" [(ngModel)]="filterCategory">
+          <option value="">Összes kategória</option>
+          <option *ngFor="let category of categories" [value]="category.id">
+            {{ category.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Típus</label>
+        <select class="form-select" [(ngModel)]="filterType">
+          <option value="">Összes típus</option>
+          <option value="income">Bevétel</option>
+          <option value="expense">Kiadás</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Kezdő dátum</label>
+        <input type="date" class="form-control" [(ngModel)]="startDate">
+      </div>
+
+      <div class="filter-group">
+        <label>Záró dátum</label>
+        <input type="date" class="form-control" [(ngModel)]="endDate">
+      </div>
+
+    </div>
+
+    <div class="filter-actions">
+      <button class="btn-primary-custom" (click)="applyFilters()">
+        <i class="bi bi-search"></i>
+        Keresés
+      </button>
+    </div>
+  </div>
+
+  <!-- TRANZAKCIÓK -->
+  <div class="transactions-card">
+
+    <div class="section-heading">
+      <div>
+        <h3>Tranzakciós lista</h3>
+        <p>{{ total }} találat</p>
+      </div>
+
+      <select
+        class="form-select sort-select"
+        [(ngModel)]="sort"
+        (ngModelChange)="changeSort($event)">
+        <option value="transaction_date">Dátum szerint</option>
+        <option value="amount">Összeg szerint</option>
+        <option value="category_name">Kategória szerint</option>
+        <option value="wallet_name">Pénztárca szerint</option>
+        <option value="type">Típus szerint</option>
+      </select>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">
+      <div class="spinner-border" role="status"></div>
+      <p>Tranzakciók betöltése...</p>
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && transactions.length === 0">
+      <i class="bi bi-receipt"></i>
+      <h4>Nincsenek tranzakciók</h4>
+      <p>Hozz létre egy új tranzakciót, hogy itt jelenjen meg.</p>
+      <button class="btn-primary-custom" (click)="openCreateForm()">
+        <i class="bi bi-plus-lg"></i>
+        Új tranzakció
+      </button>
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading && transactions.length > 0">
+      <table class="table transaction-table">
+        <thead>
+          <tr>
+            <th>Dátum</th>
+            <th>Kategória</th>
+            <th>Megjegyzés</th>
+            <th>Pénztárca</th>
+            <th>Típus</th>
+            <th>Összeg</th>
+            <th>Műveletek</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let transaction of transactions">
+
+            <td>
+              <span class="date-text">
+                {{ transaction.transaction_date | date:'yyyy. MM. dd.' }}
+              </span>
+            </td>
+
+            <td>
+              <div class="category-cell">
+                <span
+                  class="category-icon"
+                  [style.background]="transaction.category_color || '#64748b'">
+                  <i class="bi" [ngClass]="
+                    transaction.category_icon || 'bi-tag'
+                  "></i>
+                </span>
+                <span>{{ transaction.category_name || 'Nincs kategória' }}</span>
+              </div>
+            </td>
+
+            <td>
+              <span class="note-text">
+                {{ transaction.note || '—' }}
+              </span>
+            </td>
+
+            <td>
+              <span class="wallet-name">
+                <i class="bi bi-wallet2"></i>
+                {{ transaction.wallet_name }}
+              </span>
+            </td>
+
+            <td>
+              <span
+                class="type-badge"
+                [ngClass]="getAmountClass(transaction.type)">
+                {{ transaction.type === 'income' ? 'Bevétel' : 'Kiadás' }}
+              </span>
+            </td>
+
+            <td>
+              <strong
+                class="amount-text"
+                [ngClass]="getAmountClass(transaction.type)">
+                {{ transaction.type === 'income' ? '+' : '−' }}
+                {{ formatAmount(transaction.amount) }}
+                {{ transaction.wallet_currency }}
+              </strong>
+            </td>
+
+            <td>
+              <div class="action-buttons">
+                <button
+                  class="btn-icon edit"
+                  title="Szerkesztés"
+                  (click)="openEditForm(transaction)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+
+                <button
+                  class="btn-icon delete"
+                  title="Törlés"
+                  (click)="deleteTransaction(transaction)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- LAPOZÁS -->
+    <div class="pagination-container"
+      *ngIf="!loading && totalPages > 1">
+
+      <span>
+        {{ currentPage }}. oldal / {{ totalPages }}
+      </span>
+
+      <div class="pagination-buttons">
+        <button
+          class="pagination-btn"
+          [disabled]="currentPage === 1"
+          (click)="changePage(currentPage - 1)">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+
+        <button
+          class="pagination-btn"
+          [disabled]="currentPage === totalPages"
+          (click)="changePage(currentPage + 1)">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ÚJ / SZERKESZTÉS MODAL -->
+<div class="modal-backdrop-custom" *ngIf="showForm" (click)="closeForm()">
+
+  <div class="transaction-modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header-custom">
+      <div>
+        <h3>{{ editingId ? 'Tranzakció szerkesztése' : 'Új tranzakció' }}</h3>
+        <p>Add meg a tranzakció adatait.</p>
+      </div>
+
+      <button class="btn-close-custom" (click)="closeForm()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <form (ngSubmit)="saveTransaction()">
+
+      <div class="form-group-custom">
+        <label>Tranzakció típusa *</label>
+
+        <div class="type-selector">
+          <button
+            type="button"
+            class="type-option income-option"
+            [class.selected]="form.type === 'income'"
+            (click)="form.type = 'income'; onTypeChange()">
+            <i class="bi bi-arrow-down-left"></i>
+            Bevétel
+          </button>
+
+          <button
+            type="button"
+            class="type-option expense-option"
+            [class.selected]="form.type === 'expense'"
+            (click)="form.type = 'expense'; onTypeChange()">
+            <i class="bi bi-arrow-up-right"></i>
+            Kiadás
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group-custom">
+        <label for="amount">Összeg *</label>
+        <div class="input-with-icon">
+          <i class="bi bi-currency-exchange"></i>
+          <input
+            id="amount"
+            type="number"
+            class="form-control"
+            name="amount"
+            [(ngModel)]="form.amount"
+            min="0.01"
+            step="0.01"
+            placeholder="Pl. 15000"
+            required>
+        </div>
+      </div>
+
+      <div class="form-group-custom">
+        <label for="wallet">Pénztárca *</label>
+        <select
+          id="wallet"
+          class="form-select"
+          name="wallet_id"
+          [(ngModel)]="form.wallet_id"
+          required>
+          <option value="">Válassz pénztárcát</option>
+          <option *ngFor="let wallet of wallets" [value]="wallet.id">
+            {{ wallet.name }} ({{ wallet.currency }})
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group-custom">
+        <label for="category">Kategória</label>
+        <select
+          id="category"
+          class="form-select"
+          name="category_id"
+          [(ngModel)]="form.category_id">
+          <option value="">Nincs kategória</option>
+          <option *ngFor="let category of filteredCategories" [value]="category.id">
+            {{ category.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group-custom">
+        <label for="transactionDate">Dátum *</label>
+        <input
+          id="transactionDate"
+          type="date"
+          class="form-control"
+          name="transaction_date"
+          [(ngModel)]="form.transaction_date"
+          required>
+      </div>
+
+      <div class="form-group-custom">
+        <label for="note">Megjegyzés</label>
+        <textarea
+          id="note"
+          class="form-control"
+          name="note"
+          [(ngModel)]="form.note"
+          rows="3"
+          placeholder="Írj egy rövid megjegyzést..."></textarea>
+      </div>
+
+      <div class="alert alert-danger" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="btn-cancel"
+          (click)="closeForm()"
+          [disabled]="saving">
+          Mégse
+        </button>
+
+        <button
+          type="submit"
+          class="btn-primary-custom"
+          [disabled]="saving">
+          <span *ngIf="saving" class="spinner-border spinner-border-sm"></span>
+          {{ saving ? 'Mentés...' : (editingId ? 'Módosítás mentése' : 'Létrehozás') }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

@@ -1,0 +1,70 @@
+
+<div class="page-container">
+
+  <div class="page-header">
+    <div>
+      <h1>Pénzügyi naptár</h1>
+      <p>Kövesd nyomon a bevételeidet, kiadásaidat és tervezett tranzakcióidat.</p>
+    </div>
+
+    <div class="wallet-filter">
+      <i class="bi bi-wallet2"></i>
+      <select
+        class="form-select"
+        [(ngModel)]="selectedWallet"
+        (ngModelChange)="onWalletChange()"
+      >
+        <option value="">Minden pénztárca</option>
+        <option *ngFor="let wallet of wallets" [value]="wallet.id">
+          {{ wallet.name }}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="legend-card">
+    <div class="legend-item">
+      <span class="legend-dot income-dot"></span>
+      <span>Bevétel</span>
+    </div>
+
+    <div class="legend-item">
+      <span class="legend-dot expense-dot"></span>
+      <span>Kiadás</span>
+    </div>
+
+    <div class="legend-item">
+      <span class="legend-dot transfer-dot"></span>
+      <span>Átvezetés</span>
+    </div>
+
+    <div class="legend-item">
+      <span class="legend-dot planned-dot"></span>
+      <span>Tervezett tranzakció</span>
+    </div>
+  </div>
+
+  <div class="calendar-card">
+
+    <div class="calendar-loading" *ngIf="loading">
+      <div class="spinner-border text-warning"></div>
+      <span>Naptár betöltése...</span>
+    </div>
+
+    <full-calendar [options]="calendarOptions"></full-calendar>
+
+  </div>
+
+  <div class="calendar-info">
+    <i class="bi bi-info-circle"></i>
+    <span>
+      Kattints egy eseményre a részletek megtekintéséhez.
+      A tervezett események az aktív ismétlődő tranzakciókból származnak.
+    </span>
+  </div>
+
+</div>
