@@ -1,0 +1,175 @@
+
+<div class="wallets-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Pénztárcák</h1>
+      <p>Kezeld és kövesd nyomon a pénztárcáidat!</p>
+    </div>
+
+    <button class="add-wallet-btn" (click)="openCreateForm()">
+      <i class="bi bi-plus-lg"></i>
+      Új pénztárca
+    </button>
+  </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    <div class="spinner-border" role="status"></div>
+    <p>Pénztárcák betöltése...</p>
+  </div>
+
+  <div *ngIf="!loading && wallets.length === 0" class="empty-state">
+    <i class="bi bi-wallet2"></i>
+    <h3>Még nincs pénztárcád</h3>
+    <p>Hozd létre az első pénztárcádat!</p>
+    <button class="add-wallet-btn" (click)="openCreateForm()">
+      <i class="bi bi-plus-lg"></i>
+      Pénztárca létrehozása
+    </button>
+  </div>
+  
+  <div class="wallet-grid" *ngIf="!loading && wallets.length > 0">
+
+    <div class="wallet-card" *ngFor="let wallet of wallets">
+
+      <div class="wallet-card-header">
+        <div class="wallet-icon">
+          <i class="bi bi-wallet2"></i>
+        </div>
+
+        <div class="wallet-actions">
+          <button
+            class="icon-btn edit-btn"
+            title="Szerkesztés"
+            (click)="openEditForm(wallet)">
+            <i class="bi bi-pencil"></i>
+          </button>
+
+          <button
+            class="icon-btn delete-btn"
+            title="Törlés"
+            (click)="deleteWallet(wallet)">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+      </div>
+
+      <h3>{{ wallet.name }}</h3>
+
+      <p class="wallet-description">
+        {{ wallet.description || 'Nincs leírás' }}
+      </p>
+
+      <div class="wallet-balance">
+        <span>Aktuális egyenleg</span>
+        <strong>
+          {{ wallet.balance | number:'1.0-2' }}
+          {{ wallet.currency }}
+        </strong>
+      </div>
+
+      <div class="wallet-footer">
+        <span>Kezdő egyenleg</span>
+        <strong>
+          {{ wallet.opening_balance | number:'1.0-2' }}
+          {{ wallet.currency }}
+        </strong>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="modal-overlay" *ngIf="showForm" (click)="closeForm()">
+
+    <div class="wallet-modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <h2>{{ editingId ? 'Pénztárca szerkesztése' : 'Új pénztárca' }}</h2>
+          <p>Add meg a pénztárca adatait!</p>
+        </div>
+
+        <button class="close-btn" (click)="closeForm()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <form (ngSubmit)="saveWallet()">
+
+        <div class="form-group">
+          <label for="walletName">Pénztárca neve</label>
+          <input
+            id="walletName"
+            type="text"
+            name="name"
+            [(ngModel)]="form.name"
+            placeholder="Pl. Készpénz"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="walletDescription">Leírás</label>
+          <textarea
+            id="walletDescription"
+            name="description"
+            [(ngModel)]="form.description"
+            placeholder="Pénztárca leírása..."
+            rows="3">
+          </textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="walletBalance">Kezdő egyenleg</label>
+          <input
+            id="walletBalance"
+            type="number"
+            name="opening_balance"
+            [(ngModel)]="form.opening_balance"
+            step="0.01"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="walletCurrency">Pénznem</label>
+          <select
+            id="walletCurrency"
+            name="currency"
+            [(ngModel)]="form.currency">
+
+            <option value="HUF">HUF – Magyar forint</option>
+            <option value="EUR">EUR – Euró</option>
+            <option value="USD">USD – Amerikai dollár</option>
+            <option value="GBP">GBP – Angol font</option>
+
+          </select>
+        </div>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="closeForm()">
+            Mégse
+          </button>
+
+          <button type="submit" class="save-btn" [disabled]="saving">
+  <i class="bi bi-check-lg"></i>
+  {{ saving ? 'Mentés...' : (editingId ? 'Mentés' : 'Létrehozás') }}
+</button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,98 @@
+
+<div class="app-layout">
+
+  <!-- OLDALSÁV -->
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-icon">
+        <i class="bi bi-wallet2"></i>
+      </div>
+      <span>Money<span class="brand-highlight">Manager</span></span>
+    </div>
+
+    <div class="sidebar-section">
+      <span class="section-title">FŐMENÜ</span>
+
+      <nav class="navigation">
+
+        <a routerLink="/dashboard" routerLinkActive="active">
+          <i class="bi bi-grid-1x2-fill"></i>
+          <span>Vezérlőpult</span>
+        </a>
+
+        <a routerLink="/wallets" routerLinkActive="active">
+          <i class="bi bi-wallet2"></i>
+          <span>Pénztárcák</span>
+        </a>
+
+        <a routerLink="/transactions" routerLinkActive="active">
+          <i class="bi bi-arrow-left-right"></i>
+          <span>Tranzakciók</span>
+        </a>
+
+        <a routerLink="/categories" routerLinkActive="active">
+          <i class="bi bi-tags"></i>
+          <span>Kategóriák</span>
+        </a>
+
+        <a routerLink="/recurring" routerLinkActive="active">
+          <i class="bi bi-arrow-repeat"></i>
+          <span>Ismétlődő tranzakciók</span>
+        </a>
+
+        <a routerLink="/calendar" routerLinkActive="active">
+          <i class="bi bi-calendar3"></i>
+          <span>Naptár</span>
+        </a>
+
+        <a routerLink="/statistics" routerLinkActive="active">
+          <i class="bi bi-bar-chart-line"></i>
+          <span>Statisztikák</span>
+        </a>
+
+      </nav>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="user-info">
+        <div class="user-avatar">
+          <i class="bi bi-person-fill"></i>
+        </div>
+
+        <div class="user-details">
+          <strong>{{ authService.userName() }}</strong>
+          <span>Felhasználó</span>
+        </div>
+      </div>
+
+      <button class="logout-button" (click)="logout()">
+        <i class="bi bi-box-arrow-left"></i>
+        Kijelentkezés
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- FŐ TARTALOM -->
+  <div class="main-content">
+
+    <header class="topbar">
+      <div>
+        <span class="topbar-label">PÉNZÜGYI ÁTTEKINTÉS</span>
+        <h2>MoneyManager</h2>
+      </div>
+
+      <div class="topbar-user">
+        <i class="bi bi-person-circle"></i>
+        <span>{{ authService.userName() }}</span>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+
+</div>

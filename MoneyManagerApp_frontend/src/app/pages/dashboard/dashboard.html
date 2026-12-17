@@ -1,0 +1,105 @@
+
+<div class="dashboard-container">
+
+  <main class="dashboard-content">
+
+    <section class="welcome-card">
+      <h2>Üdvözöllek, {{ authService.userName() }}!</h2>
+      <p>Itt követheted nyomon a pénzügyeidet.</p>
+    </section>
+
+    <div *ngIf="loading" class="loading-message">
+      Dashboard adatok betöltése...
+    </div>
+
+    <div *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+      <button (click)="loadDashboard()">Újrapróbálás</button>
+    </div>
+
+    <ng-container *ngIf="!loading && dashboardData">
+
+      <section class="dashboard-cards">
+
+        <div class="dashboard-card">
+          <h3>Havi bevételek</h3>
+          <p>
+            {{ dashboardData.summary.month_income | number:'1.0-2' }} 
+          </p>
+        </div>
+
+        <div class="dashboard-card">
+          <h3>Havi kiadások</h3>
+          <p>
+            {{ dashboardData.summary.month_expense | number:'1.0-2' }}
+          </p>
+        </div>
+
+        <div class="dashboard-card">
+          <h3>Havi egyenleg</h3>
+          <p>
+            {{ dashboardData.summary.month_net | number:'1.0-2' }}
+          </p>
+        </div>
+
+      </section>
+
+      <section class="dashboard-section">
+        <h2>Pénztárcák</h2>
+
+        <div class="wallet-list">
+          <div
+            class="dashboard-card"
+            *ngFor="let wallet of dashboardData.wallets">
+
+            <h3>{{ wallet.name }}</h3>
+
+            <p>
+              {{ wallet.balance | number:'1.0-2' }}
+              {{ wallet.currency }}
+            </p>
+
+          </div>
+
+          <p *ngIf="dashboardData.wallets.length === 0">
+            Még nincs létrehozott pénztárcád.
+          </p>
+        </div>
+      </section>
+
+      <section class="dashboard-section">
+        <h2>Legutóbbi tranzakciók</h2>
+
+        <div class="transaction-list">
+
+          <div
+            class="transaction-item"
+            *ngFor="let transaction of dashboardData.recent_transactions">
+
+            <div>
+              <strong>{{ transaction.category_name }}</strong>
+              <p>{{ transaction.note || 'Nincs megjegyzés' }}</p>
+              <small>{{ transaction.transaction_date | date:'yyyy. MM. dd.' }}</small>
+            </div>
+
+            <div>
+              <strong>
+                {{ transaction.type === 'income' ? '+' : '-' }}
+                {{ transaction.amount | number:'1.0-2' }}
+                {{ transaction.wallet_currency }}
+              </strong>
+            </div>
+
+          </div>
+
+          <p *ngIf="dashboardData.recent_transactions.length === 0">
+            Még nincs tranzakciód.
+          </p>
+
+        </div>
+      </section>
+
+    </ng-container>
+
+  </main>
+</div>

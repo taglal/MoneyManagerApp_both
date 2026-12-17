@@ -1,0 +1,244 @@
+
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f4f6fa;
+}
+
+/* OLDALSÁV */
+
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: #172338;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 18px 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 21px;
+  font-weight: 750;
+  margin-bottom: 48px;
+  padding: 0 8px;
+}
+
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  background: #f36b21;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+}
+
+.brand-highlight {
+  color: #f36b21;
+}
+
+.section-title {
+  display: block;
+  color: #8290a6;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  padding: 0 12px;
+  margin-bottom: 15px;
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.navigation a {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 14px;
+  color: #b7c1d0;
+  text-decoration: none;
+  border-radius: 9px;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.navigation a i {
+  font-size: 18px;
+}
+
+.navigation a:hover {
+  background: #25344d;
+  color: #ffffff;
+}
+
+.navigation a.active {
+  background: #f36b21;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* OLDALSÁV ALSÓ RÉSZ */
+
+.sidebar-bottom {
+  margin-top: auto;
+  border-top: 1px solid #344158;
+  padding-top: 20px;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  margin-bottom: 15px;
+}
+
+.user-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #344158;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f36b21;
+  font-size: 20px;
+}
+
+.user-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.user-details strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.user-details span {
+  color: #8290a6;
+  font-size: 11px;
+}
+
+.logout-button {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #b7c1d0;
+  padding: 12px;
+  text-align: left;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.logout-button i {
+  margin-right: 10px;
+}
+
+.logout-button:hover {
+  background: #344158;
+  color: #ffffff;
+}
+
+/* FŐ TARTALOM */
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  min-height: 90px;
+  background: #ffffff;
+  border-bottom: 1px solid #e8ebf0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 35px;
+}
+
+.topbar-label {
+  color: #f36b21;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.topbar h2 {
+  font-size: 20px;
+  color: #172338;
+  margin: 4px 0 0;
+  font-weight: 700;
+}
+
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #475569;
+  font-size: 14px;
+}
+
+.topbar-user i {
+  font-size: 23px;
+  color: #f36b21;
+}
+
+.page-content {
+  padding: 30px 35px;
+}
+
+/* MOBIL */
+
+@media (max-width: 768px) {
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    padding: 18px;
+  }
+
+  .brand {
+    margin-bottom: 22px;
+  }
+
+  .navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .navigation a {
+    font-size: 12px;
+    padding: 11px 8px;
+  }
+
+  .sidebar-bottom {
+    margin-top: 20px;
+  }
+
+  .topbar {
+    padding: 18px;
+  }
+
+  .page-content {
+    padding: 18px;
+  }
+}
